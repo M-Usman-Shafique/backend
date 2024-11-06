@@ -1,0 +1,10 @@
+I'm planning to build an e-commmerce website using Next.JS for frontend and Express.JS for backend.
+Initially, I want to start from the backend and want to create custom REST APIs to add/store items (products) into MongoDB. Each item will have the following properties:
+1. title
+2. description
+3. price
+4. category
+5. stock (available quantity)
+6. images
+
+I want to show a select option menu on the frontend UI to let the customers select their desired product category from the category list (options). For this purpose, do I need to store "categories" as a separate document inside MongoDB or I can display the category list options by using each product's category property?
