@@ -1,4 +1,4 @@
-// backend/configs/express.js
+// src/configs/express.js
 import dotenv from "dotenv";
 import express from "express";
 import connectDB from "./mongodb.js";

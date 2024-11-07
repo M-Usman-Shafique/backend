@@ -1,3 +1,140 @@
-export const getProducts = (req, res) => {
-  res.send({ msg: "products list" });
+// src/controllers/products.js
+import fs from "fs";
+import { Category } from "../models/Category.js";
+import { Product } from "../models/Product.js";
+import cloudinary from "../configs/cloudinary.js";
+
+export const addProduct = async (req, res) => {
+  try {
+    // console.log("Request Files:", req.files);
+    // console.log("Request Body:", req.body);
+
+    const { title, description, price, stock, categoryName } = req.body;
+
+    const imageURLs = [];
+
+    for (const file of req.files) {
+      const filePath = file.path;
+
+      // Upload file to Cloudinary
+      const result = await cloudinary.uploader.upload(filePath, {
+        folder: "Ecommerce",
+      });
+
+      // Delete file from disk storage after successful upload
+      fs.unlink(filePath, (err) => {
+        if (err) console.error("Error deleting file:", err);
+        else console.log("File deleted from disk storage");
+      });
+
+      // Store both URL and public ID
+      imageURLs.push({
+        url: result.secure_url,
+        public_id: result.public_id,
+      });
+    }
+
+    // Find or create category
+    let category = await Category.findOne({ name: categoryName });
+    if (!category) {
+      category = new Category({
+        name: categoryName,
+        slug: categoryName.toLowerCase().replace(/ /g, "-"),
+      });
+      await category.save();
+    }
+
+    // Create product instance using Product schema:
+    const product = new Product({
+      title: title,
+      description: description,
+      price: price,
+      stock: stock,
+      images: imageURLs,
+      category: category._id,
+    });
+    // store the product into MongoDB:
+    await product.save();
+
+    // Send a success response to the client
+    res.status(201).json(product);
+  } catch (error) {
+    console.error("Error storing product:", error);
+    res.status(500).json({ message: "Failed to store product" });
+  }
+};
+
+export const getProducts = async (req, res) => {
+  try {
+    // Retrieve all products from the database
+    const products = await Product.find();
+
+    // Send the products back to the client
+    res.status(200).json(products);
+  } catch (error) {
+    console.error("Error fetching captions:", error);
+    res.status(500).json({ message: "Failed to fetch captions" });
+  }
+};
+
+export const getProductById = async (req, res) => {
+  const productId = req.params.id;
+
+  try {
+    const product = await Product.findById(productId).lean();
+    if (!product) return res.sendStatus(404);
+
+    res.status(200).json(product);
+  } catch (error) {
+    console.error("Error retrieving product:", error);
+    res.status(500).json({ message: "Failed to retrieve product" });
+  }
+};
+
+export const deleteProduct = async (req, res) => {
+  const productId = req.params.id;
+
+  try {
+    const product = await Product.findById(productId);
+
+    // Delete each image from Cloudinary
+    for (const image of product.images) {
+      await cloudinary.uploader.destroy(image.public_id);
+    }
+
+    // Remove the post from the database
+    await Product.findByIdAndDelete(productId);
+
+    res.status(200).json({ message: "Product deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting productt:", error);
+    res.status(500).json({ message: "Failed to delete productt" });
+  }
+};
+
+export const deleteProducts = async (req, res) => {
+  try {
+    const folderName = "Ecommerce/";
+    const resultCloud = await cloudinary.api.delete_resources_by_prefix(
+      folderName
+    );
+
+    // Delete all products from the collection
+    const delProducts = await Product.deleteMany({});
+    const delCategories = await Category.deleteMany({});
+
+    // console.log("Cloud result:", resultCloud);
+
+    console.log(
+      `${Object.keys(resultCloud.deleted).length} images, ${delProducts.deletedCount} products, and ${delCategories.deletedCount} categories have been deleted.`
+    );
+
+    // Send response to client with details of the deletion
+    res.status(200).json({
+      message: "Products deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting products:", error);
+    res.status(500).json({ message: "Failed to delete products" });
+  }
 };
