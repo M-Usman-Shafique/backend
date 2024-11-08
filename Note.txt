@@ -17,3 +17,11 @@ on clicking the edit button (available with each product) the product will becom
 2. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) and will add some more (new) image(s) without removing any of the previously existing ones.
 3. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) and will add some more (new) image(s) after removing all of the previously existing ones.
 4. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) and will add some more (new) image(s) after removing some of the previously existing ones.
+
+
+
+I'm building an ecommerce website using Next.JS for frontend and Express.JS for backend. I made the following schema to store user's (customer's) information into MongoDB:
+
+Based on this information I want to write a backend logic for user authentication (register, login, logout etc.) using Express.JS. How can I do that?
+
+Note: I'll prefer using Passport.JS and JWT.

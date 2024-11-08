@@ -30,12 +30,10 @@ export const getCategoryById = async (req, res) => {
 };
 
 export const searchByCategory = async (req, res) => {
-  const { category } = req.query;
+  const { categoryId } = req.query;
 
   try {
-    const products = await Product.find({ category: category }).populate(
-      "category"
-    );
+    const products = await Product.find({ categoryId }).populate("categoryId");
 
     if (!products || products.length === 0) {
       return res

@@ -9,7 +9,7 @@ export const addProduct = async (req, res) => {
     // console.log("Request Files:", req.files);
     // console.log("Request Body:", req.body);
 
-    const { title, description, price, stock, categoryName } = req.body;
+    const { title, description, brand, price, stock, categoryName } = req.body;
 
     const imageURLs = [];
 
@@ -48,10 +48,11 @@ export const addProduct = async (req, res) => {
     const product = new Product({
       title: title,
       description: description,
+      brand: brand,
       price: price,
       stock: stock,
       images: imageURLs,
-      category: category._id,
+      categoryId: category._id,
     });
     // store the product into MongoDB:
     await product.save();
@@ -132,8 +133,8 @@ export const deleteProduct = async (req, res) => {
 
     res.status(200).json({ message: "Product deleted successfully" });
   } catch (error) {
-    console.error("Error deleting productt:", error);
-    res.status(500).json({ message: "Failed to delete productt" });
+    console.error("Error deleting product:", error);
+    res.status(500).json({ message: "Failed to delete product" });
   }
 };
 

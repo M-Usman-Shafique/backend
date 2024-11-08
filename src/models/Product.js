@@ -16,6 +16,9 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    brand: {
+      type: String,
+    },
     price: {
       type: Number,
       required: true,
@@ -25,7 +28,7 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
     images: [imageSchema],
-    category: {
+    categoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
       required: true,
