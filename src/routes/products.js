@@ -6,12 +6,14 @@ import {
   getProductById,
   deleteProduct,
   deleteProducts,
+  searchByTitle,
 } from "../controllers/products.js";
 import { upload } from "../configs/multer.js";
 
 const router = Router();
 
 router.get("/", getProducts);
+router.get("/search", searchByTitle); // http://localhost:3000/api/products/search?title=<product-title>
 router.get("/:id", getProductById);
 router.post("/", upload.array("files"), addProduct);
 router.delete("/:id", deleteProduct);

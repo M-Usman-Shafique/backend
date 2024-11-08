@@ -72,8 +72,8 @@ export const getProducts = async (req, res) => {
     // Send the products back to the client
     res.status(200).json(products);
   } catch (error) {
-    console.error("Error fetching captions:", error);
-    res.status(500).json({ message: "Failed to fetch captions" });
+    console.error("Error fetching products:", error);
+    res.status(500).json({ message: "Failed to fetch products" });
   }
 };
 
@@ -88,6 +88,31 @@ export const getProductById = async (req, res) => {
   } catch (error) {
     console.error("Error retrieving product:", error);
     res.status(500).json({ message: "Failed to retrieve product" });
+  }
+};
+
+export const searchByTitle = async (req, res) => {
+  const { title } = req.query; // Extract the title query parameter
+
+  if (!title) {
+    return res
+      .status(400)
+      .json({ message: "Title query parameter is required" });
+  }
+
+  try {
+    const products = await Product.find({
+      title: { $regex: title, $options: "i" },
+    });
+
+    if (products.length === 0) {
+      return res.status(404).json({ message: "No products found" });
+    }
+
+    return res.status(200).json(products);
+  } catch (error) {
+    console.error("Error retrieving products:", error);
+    return res.status(500).json({ message: "Failed to retrieve products" });
   }
 };
 
@@ -126,7 +151,11 @@ export const deleteProducts = async (req, res) => {
     // console.log("Cloud result:", resultCloud);
 
     console.log(
-      `${Object.keys(resultCloud.deleted).length} images, ${delProducts.deletedCount} products, and ${delCategories.deletedCount} categories have been deleted.`
+      `${Object.keys(resultCloud.deleted).length} images, ${
+        delProducts.deletedCount
+      } products, and ${
+        delCategories.deletedCount
+      } categories have been deleted.`
     );
 
     // Send response to client with details of the deletion
