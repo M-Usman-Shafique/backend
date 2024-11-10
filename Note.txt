@@ -25,3 +25,14 @@ I'm building an ecommerce website using Next.JS for frontend and Express.JS for 
 Based on this information I want to write a backend logic for user authentication (register, login, logout etc.) using Express.JS. How can I do that?
 
 Note: I'll prefer using Passport.JS and JWT.
+
+
+
+This is the dynamic single product page of my Ecommerce website. I'm about to implement the edit functionality to the products. On clicking the "Edit" button, almost everything inside the product-card should become editable except the main-img and "edit" and "delete" buttons:
+- The main-img should remain as it as.
+- The "Edit" and "Delete" buttons should be replaced with "Cancel" and "Update" buttons.
+- Each product detail should be replaced with a pre-filled input field.
+- Each image in the right section should have a "cross-icon" at its top right corner to remove the image.
+- A multi-file supported input field will also be there to select more images.
+
+Hint: Make a separate editable product component having all the specifications that I just mentioned. Then conditionally render it inside product-card when the edit button is clicked.

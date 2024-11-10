@@ -33,6 +33,10 @@ const productSchema = new mongoose.Schema(
       ref: "Category",
       required: true,
     },
+    categoryName: {
+      type: String,
+      required: true,
+    },
   },
   { timestamps: true }
 );

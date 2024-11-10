@@ -49,10 +49,11 @@ export const addProduct = async (req, res) => {
       title: title,
       description: description,
       brand: brand,
-      price: price,
-      stock: stock,
+      price: parseFloat(price),
+      stock: parseInt(stock, 10),
       images: imageURLs,
       categoryId: category._id,
+      categoryName: category.name,
     });
     // store the product into MongoDB:
     await product.save();
@@ -93,7 +94,7 @@ export const getProductById = async (req, res) => {
 };
 
 export const searchByTitle = async (req, res) => {
-  const { title } = req.query; // Extract the title query parameter
+  const { title } = req.query;
 
   if (!title) {
     return res
@@ -123,6 +124,8 @@ export const deleteProduct = async (req, res) => {
   try {
     const product = await Product.findById(productId);
 
+    const categoryId = product.categoryId;
+
     // Delete each image from Cloudinary
     for (const image of product.images) {
       await cloudinary.uploader.destroy(image.public_id);
@@ -130,6 +133,13 @@ export const deleteProduct = async (req, res) => {
 
     // Remove the post from the database
     await Product.findByIdAndDelete(productId);
+
+        // Check if there are any other products in the same category
+    const remainingProducts = await Product.countDocuments({ categoryId });
+
+    if (remainingProducts === 0) {
+      await Category.findByIdAndDelete(categoryId);
+    }
 
     res.status(200).json({ message: "Product deleted successfully" });
   } catch (error) {

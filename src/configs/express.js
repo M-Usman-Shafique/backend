@@ -2,10 +2,13 @@
 import dotenv from "dotenv";
 import express from "express";
 import connectDB from "./mongodb.js";
+import cors from "cors";
 
 dotenv.config();
 const app = express();
 const port = process.env.PORT;
+
+app.use(cors());
 
 // Middleware to parse JSON otherwise the req.body will be undefined:
 app.use(express.json());
@@ -19,6 +22,5 @@ connectDB()
   .catch((err) => {
     console.error("Failed to connect to MongoDB", err);
   });
-
 
 export { app };
