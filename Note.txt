@@ -1,24 +1,13 @@
-I'm planning to build an e-commmerce website using Next.JS for frontend and Express.JS for backend.
-Initially, I want to start from the backend and want to create custom REST APIs to add/store items (products) into MongoDB. Each item will have the following properties:
-1. title
-2. description
-3. price
-4. category
-5. stock (available quantity)
-6. images
+I'm building an e-commmerce website using Next.JS for frontend and Express.JS for backend.
+I created REST APIs using Express.JS to add, get and delete products and successfully integrated them with the frontend.
+Now I want to implement the edit/update product functionality. But this is going to be a tricky one, as it's going to handle multiple files/images i.e. both already existing ones (added while creating product) and newly added ones (added while updating product). Here's the summary of our plan:
+"On clicking the edit button (present in the product card) the product card will be replaced with an editable layout having all the necessary input fields, pre-filled with product data. And images of the product will transform into an editable image preview named "Old Images Preview". By clicking the cross icon (available at the top right corner of each image), the user can remove the already existing images from the "Old Images Preview" that he don't want to keep after product update. Similarly, he can add more (new) images by selecting them using the file input field available inside the layout. As the user selects new images, they will appear right above the file input field in "New Image Preview" section having a cross icon on the top right corner of each image just like in case of "old images preview". No there are four basic possibilities of user's interaction with the form data:
+1. He can make changes in the textual fields (i.e. title, description, price, stock, category etc.) without removing (the existing) and adding any (new) image.
+2. He can make changes in the textual fields (i.e. title, description, price, stock, category etc.) and can add a few more (new) images without removing any of the previously existing ones.
+3. He can make changes in the textual fields (i.e. title, description, price, stock, category etc.) and can add a few more (new) images after removing some of the previously existing ones.
+4. He can make changes in the textual fields (i.e. title, description, price, stock, category etc.) and can add a few more (new) images after removing all of the previously existing ones."
 
-I want to show a select option menu on the frontend UI to let the customers select their desired product category from the category list (options). For this purpose, do I need to store "categories" as a separate document inside MongoDB or I can display the category list options by using each product's category property?
-
-I'm creating REST APIs for my Ecommerce website using Express.js to add, get, delete and update products. Each product has the following field's and structure:
-
-I've created APIs to add, get and delete products. Now I'm willing to create API for edit (update) product. This is going to be a tricky one, as it's going to handle multiple files (images) both existing and newly added. So here's the breakdown of my plan:
-on clicking the edit button (available with each product) the product will become editable as different sections (title, description, price, stock, category etc.) of the product will convert into input fields with pre-filled values. And images of the product will transform into editable image previews with a cross icon on the top right corner of each image. Moreover, a file input field will also available to select new images from the device. By clicking the cross icon (available at the top right corner of each image), the user can remove images that he don't want to keep after product update. Similarly, he can add more images by selecting them using the file input field. So here are four basic possibilities of user's interaction with the form data:
-1. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) without removing (the existing) and adding any (new) image.
-2. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) and will add some more (new) image(s) without removing any of the previously existing ones.
-3. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) and will add some more (new) image(s) after removing all of the previously existing ones.
-4. He will make changes in the textual fields (i.e. title, description, price, stock, category etc.) and will add some more (new) image(s) after removing some of the previously existing ones.
-
-
+Keeping the above plan in mind, first handle the frontend logic of edit and update product. Once we are done with the frontend part and logged the updated product data successfully, we will move towards the backend's API part. Till then forget about it and just focus on the frontend part.
 
 I'm building an ecommerce website using Next.JS for frontend and Express.JS for backend. I made the following schema to store user's (customer's) information into MongoDB:
 
@@ -28,11 +17,44 @@ Note: I'll prefer using Passport.JS and JWT.
 
 
 
-This is the dynamic single product page of my Ecommerce website. I'm about to implement the edit functionality to the products. On clicking the "Edit" button, almost everything inside the product-card should become editable except the main-img and "edit" and "delete" buttons:
-- The main-img should remain as it as.
-- The "Edit" and "Delete" buttons should be replaced with "Cancel" and "Update" buttons.
-- Each product detail should be replaced with a pre-filled input field.
-- Each image in the right section should have a "cross-icon" at its top right corner to remove the image.
-- A multi-file supported input field will also be there to select more images.
+With this, we successfully achieved our 1st target (i.e. frontend logic). Now we have all the necessary information required to make an update (PUT request):
+Object
+brand : "Kodak"
+categoryName : "Electronics"
+description : "Metal and aluminium coating"
+images : [{…}]
+newImages : Array(1)
+0 : File
+lastModified : 1731058928926
+lastModifiedDate : Fri Nov 08 2024 14:42:08 GMT+0500 (Pakistan Standard Time) {}
+name : "pexels-madebymath-90946.jpg"
+size : 16046
+type : "image/jpeg"
+webkitRelativePath : ""
+[[Prototype]] : File
+length : 1
+[[Prototype]] : Array(0)
+price : 39.99
+removedImages : Array(1)
+0:
+public_id : "Ecommerce/egjadxj5d9ozeqmyb3k5"
+url : "https://res.cloudinary.com/dbk17t7z1/image/upload/v1731234879/Ecommerce/egjadxj5d9ozeqmyb3k5.jpg"
+_id : "67308c3f8cdcf7fdb19841ce"
+[[Prototype]] : Object
+length : 1
+[[Prototype]] : Array(0)
+stock : 11
+title : "Camera"
 
-Hint: Make a separate editable product component having all the specifications that I just mentioned. Then conditionally render it inside product-card when the edit button is clicked.
+But before we start the backend part, I want to give you some instructions necessary to keep in mind while writing the backend update product logic:
+1. Use useMutation() to integrate frontend with the following endpoint:
+router.put("/api/products", upload.array("files"), updateProduct);
+2. In the "updateProduct" controller carefully perform the following tasks:
+a. Upload images received in "newImages" to cloudinary, get their urls and store them into MongoDB while updating the product.
+You can use the following function to store the images temporarily (if needed) before uploading them to cloudinary:
+
+
+b. Use the public_id present in "removedImages" to remove image(s) from cloudinary.
+c. Use the _id present in "removedImages" to remove them from MongoDB.
+
+Note: Few time ago, I created the "addProduct" controller to add new product into MongoDB. I'm providing this controller to you as reference to let you understand the workflow while implementing "updateProduct":
