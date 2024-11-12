@@ -1,14 +1,12 @@
 // src/routes/products.js
 import { Router } from "express";
-import {
-  addProduct,
-  getProducts,
-  getProductById,
-  deleteProduct,
-  deleteProducts,
-  searchByTitle,
-  updateProduct,
-} from "../controllers/products.js";
+import { getProducts } from "../controllers/products/retrieve.js";
+import { searchByTitle } from "../controllers/products/search.js";
+import { getProductById } from "../controllers/products/retrieve.js";
+import { addProduct } from "../controllers/products/add.js";
+import { updateProduct } from "../controllers/products/update.js";
+import { deleteProduct } from "../controllers/products/delete.js";
+import { deleteProducts } from "../controllers/products/delete.js";
 import { upload } from "../configs/multer.js";
 
 const router = Router();
