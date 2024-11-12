@@ -1,7 +1,9 @@
-import fs from "fs";
-import { Category } from "../../models/Category.js";
+// src/controllers/products/add.js
 import { Product } from "../../models/Product.js";
-import cloudinary from "../../configs/cloudinary.js";
+import {
+  findOrCreateCategory,
+  uploadImagesToCloudinary,
+} from "../../utils/utils.js";
 
 export const addProduct = async (req, res) => {
   try {
@@ -10,38 +12,9 @@ export const addProduct = async (req, res) => {
 
     const { title, description, brand, price, stock, categoryName } = req.body;
 
-    const imageURLs = [];
+    const imageURLs = await uploadImagesToCloudinary(req.files);
 
-    for (const file of req.files) {
-      const filePath = file.path;
-
-      // Upload file to Cloudinary
-      const result = await cloudinary.uploader.upload(filePath, {
-        folder: "Ecommerce",
-      });
-
-      // Delete file from disk storage after successful upload
-      fs.unlink(filePath, (err) => {
-        if (err) console.error("Error deleting file:", err);
-        else console.log("File deleted from disk storage");
-      });
-
-      // Store both URL and public ID
-      imageURLs.push({
-        url: result.secure_url,
-        public_id: result.public_id,
-      });
-    }
-
-    // Find or create category
-    let category = await Category.findOne({ name: categoryName });
-    if (!category) {
-      category = new Category({
-        name: categoryName,
-        slug: categoryName.toLowerCase().replace(/ /g, "-"),
-      });
-      await category.save();
-    }
+    const category = await findOrCreateCategory(categoryName);
 
     // Create product instance using Product schema:
     const product = new Product({

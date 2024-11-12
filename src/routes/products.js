@@ -7,7 +7,7 @@ import { addProduct } from "../controllers/products/add.js";
 import { updateProduct } from "../controllers/products/update.js";
 import { deleteProduct } from "../controllers/products/delete.js";
 import { deleteProducts } from "../controllers/products/delete.js";
-import { upload } from "../configs/multer.js";
+import { upload } from "../utils/multer.js";
 
 const router = Router();
 

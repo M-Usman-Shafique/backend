@@ -1,7 +1,12 @@
-import fs from "fs";
+// src/controllers/products/update.js
 import { Category } from "../../models/Category.js";
 import { Product } from "../../models/Product.js";
-import cloudinary from "../../configs/cloudinary.js";
+import {
+  deleteImagesFromCloudinary,
+  findOrCreateCategory,
+  updateProductImages,
+  uploadImagesToCloudinary,
+} from "../../utils/utils.js";
 
 export const updateProduct = async (req, res) => {
   try {
@@ -9,51 +14,16 @@ export const updateProduct = async (req, res) => {
     const productId = req.params.id;
     const removedImages = JSON.parse(req.body.removedImages || "[]");
 
-    // upload newImages to Cloudinary
-    const imageURLs = [];
-    if (req.files) {
-      for (const file of req.files) {
-        const filePath = file.path;
+    const newImages = req.files
+      ? await uploadImagesToCloudinary(req.files)
+      : [];
 
-        // Upload each file to Cloudinary
-        const result = await cloudinary.uploader.upload(filePath, {
-          folder: "Ecommerce",
-        });
-
-        // Delete the file from local storage after upload
-        fs.unlink(filePath, (err) => {
-          if (err) console.error("Error deleting file:", err);
-        });
-
-        // Collect uploaded image details
-        imageURLs.push({
-          url: result.secure_url,
-          public_id: result.public_id,
-        });
-      }
-    }
-
-    // Remove images from Cloudinary using `removedImages` public_ids
+    // Remove images from Cloudinary
     if (removedImages?.length > 0) {
-      for (const image of removedImages) {
-        try {
-          await cloudinary.uploader.destroy(image.public_id);
-          console.log(`${removedImages.length} images removed from Cloudinary`);
-        } catch (err) {
-          console.error(`Failed to delete image from Cloudinary`, err);
-        }
-      }
+      await deleteImagesFromCloudinary(removedImages);
     }
 
-    // Find or create category
-    let category = await Category.findOne({ name: categoryName });
-    if (!category) {
-      category = new Category({
-        name: categoryName,
-        slug: categoryName.toLowerCase().replace(/ /g, "-"),
-      });
-      await category.save();
-    }
+    const category = await findOrCreateCategory(categoryName);
 
     // Fetch the product from MongoDB
     const product = await Product.findById(productId);
@@ -62,16 +32,7 @@ export const updateProduct = async (req, res) => {
     }
 
     // Remove images from MongoDB
-    product.images = product.images.filter((img) => {
-      const isRemoved = removedImages.some(
-        (removed) => removed._id === img._id.toString()
-      );
-
-      if (isRemoved) {
-        console.log(`${removedImages.length} images removed from MongoDB`);
-      }
-      return !isRemoved;
-    });
+    updateProductImages(product, removedImages, newImages);
 
     const previousCategoryId = product.categoryId;
 
@@ -83,7 +44,6 @@ export const updateProduct = async (req, res) => {
     product.stock = parseInt(stock, 10);
     product.categoryId = category._id;
     product.categoryName = category.name;
-    product.images.push(...imageURLs);
 
     // Save updated product to MongoDB
     await product.save();
@@ -96,9 +56,7 @@ export const updateProduct = async (req, res) => {
       if (remainingProducts === 0) {
         try {
           await Category.findByIdAndDelete(previousCategoryId);
-          console.log(
-            `Successfully deleted empty category: ${previousCategoryId}`
-          );
+          console.log(`An empty cateogory is deleted`);
         } catch (categoryError) {
           console.error(
             `Failed to delete empty category: ${previousCategoryId}`,

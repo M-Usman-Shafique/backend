@@ -1,3 +1,4 @@
+// src/controllers/products/search.js
 import { Product } from "../../models/Product.js";
 
 export const searchByTitle = async (req, res) => {

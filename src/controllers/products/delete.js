@@ -1,3 +1,4 @@
+// src/controllers/products/delete.js
 import { Category } from "../../models/Category.js";
 import { Product } from "../../models/Product.js";
 import cloudinary from "../../configs/cloudinary.js";
