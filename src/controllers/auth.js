@@ -1,71 +1,102 @@
-import bcrypt from "bcrypt";
+// src/controllers/auth.js
 import jwt from "jsonwebtoken";
-import { User } from "../models/user.js";
-import { validationResult } from "express-validator";
+import { User } from "../models/User.js";
 
 export const register = async (req, res) => {
-  const { username, email, password } = req.body;
+  let { username, email, password } = req.body;
 
-  // Input validation errors
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
+  let existingUser = await User.findOne({ email });
+  if (existingUser) return res.status(409).send("User already exists");
 
   try {
-    // Check if email is already in use
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "Email already registered" });
-    }
-
-    // Hash the password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    // Create and save new user
-    const newUser = new User({
+    // Password hashing happens automatically due to Mongoose pre-save middleware
+    let user = await User.create({
       username,
       email,
-      password: hashedPassword,
+      password,
+      role: "CUSTOMER",
     });
-    await newUser.save();
 
-    res.status(201).json({ message: "User registered successfully" });
+    // Generate JWT for the customer
+    let token = jwt.sign(
+      { email: user.email, userId: user._id, role: user.role },
+      process.env.JWT_SECRET
+    );
+
+    // Send JWT as a cookie
+    res.cookie("token", token, {
+      httpOnly: true, // Prevents client-side JS from accessing the cookie
+      sameSite: "strict", // Prevents CSRF attacks
+    });
+    // res.redirect("/login");
+    return res.status(201).send("User registered successfully");
   } catch (error) {
-    console.error("Registration error:", error);
-    res.status(500).json({ message: "Server error during registration" });
+    return res
+      .status(500)
+      .send(`An error occurred during registration: ${error.message}`);
   }
 };
 
 export const login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, role } = req.body;
 
   try {
-    // Find user by email
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ message: "Invalid email or password" });
+    if (role === "CUSTOMER") {
+      // Find customer by email
+      let user = await User.findOne({ email, role: "CUSTOMER" });
+      if (!user) return res.status(400).send("User not found");
+
+      // Validate the password using the Mongoose password validation method
+      const isValidPassword = await user.isPasswordValid(password);
+      if (!isValidPassword) {
+        return res.status(401).send("Invalid login credentials");
+      }
+
+      // Generate JWT with user role
+      let token = jwt.sign(
+        { email: user.email, userId: user._id, role: user.role },
+        process.env.JWT_SECRET
+      );
+
+      // Set the token as an HTTP-only cookie
+      res.cookie("token", token, {
+        httpOnly: true,
+        sameSite: "strict",
+      });
+      return res.status(200).send("Login successful as Customer");
+    } else if (role === "ADMIN") {
+      // Handle admin login by checking against .env credentials
+      if (
+        email === process.env.ADMIN_EMAIL &&
+        password === process.env.ADMIN_SECRET
+      ) {
+        // Generate JWT for admin
+        let token = jwt.sign(
+          { email: process.env.ADMIN_EMAIL, role: "ADMIN" },
+          process.env.JWT_SECRET
+        );
+
+        // Set JWT cookie for admin
+        res.cookie("token", token, {
+          httpOnly: true,
+          sameSite: "strict",
+        });
+        return res.status(200).send("Login successful as Admin");
+      } else {
+        return res.status(401).send("Invalid admin credentials");
+      }
+    } else {
+      return res.status(400).send("Invalid role selection");
     }
-
-    // Check password
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: "Invalid email or password" });
-    }
-
-    // Create JWT token
-    const payload = { userId: user._id };
-    const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
-
-    res.status(200).json({ token, message: "Login successful" });
   } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ message: "Server error during login" });
+    return res
+      .status(500)
+      .send(`An error occurred during login: ${error.message}`);
   }
 };
 
 export const logout = (req, res) => {
-  // Clear token from client side
-  res.status(200).json({ message: "Logout successful" });
+  res.cookie("token", "", { maxAge: 0 });
+  // res.redirect("/login");
+  return res.status(200).send("Logout successful");
 };

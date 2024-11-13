@@ -1,3 +1,44 @@
 I'm building an e-commmerce website using Next.JS for frontend and Express.JS for backend.
 I created REST APIs using Express.JS to add, get and delete products and successfully integrated them with the frontend.
 
+
+
+I'm building a full-stack ecommerce website using Next.JS, Express.JS and MongoDB. I want to provide to types of access in the website. One for users (customers) and one for admin.
+So how the authentication flow will look like? Explain the concept in detailed and easy way.
+
+Note: I want to use JWT auth.
+
+
+- During registration, collect data like email, password, and any role data (e.g., "user" or "admin").
+
+- During login, verify the user's email and password.
+If valid, generate a JWT with:
+- User ID: as a unique identifier.
+- Role: a field set to either "user" or "admin" to determine access level.
+- Include an expiration time (e.g., 1 hour).
+- Return the JWT to the frontend, which will save it in a cookie or local storage.
+
+Define two types of middleware:
+Auth Middleware: Checks if the JWT is valid for all protected routes.
+Role Middleware: Further checks if the role extracted from the token is "admin" for routes requiring admin privileges.
+
+
+
+
+
+Auth
+Authorization
+Validation
+Verification
+
+
+I'm unhappy with my current auth flow. Instead of two separate auth controllers i.e. login and adminLogin create a single login controller that handles both auths. in the following way:
+"As a user lands on my our website, show him a login form asking three things:
+1. Select Role:
+a. CUSTOMER
+b. ADMIN
+1. Email
+2. Password
+
+If he selects "CUSTOMER", then authenticate/validate him on the basis of users' credentials that we have stored in MongoDB by registring users to our app.
+If he selects "ADMIN", then authenticate/validate him on the basis of email and password I set in .env file under the ADMIN_EMAIL and ADMIN_SECRET variables. And after successful auth assign him "ADMIN" role."

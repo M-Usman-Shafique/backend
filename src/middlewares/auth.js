@@ -1,16 +1,53 @@
+// src/middlewares/auth.js
 import jwt from "jsonwebtoken";
 
-export const authMiddleware = (req, res, next) => {
-  const token = req.headers["authorization"];
+export const isAuthenticated = (req, res, next) => {
+  const token = req.cookies.token;
   if (!token) {
-    return res.status(401).json({ message: "No token, authorization denied" });
+    return res.status(401).send("Access denied. No token provided.");
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded.userId;
+    req.user = decoded;
     next();
   } catch (error) {
-    res.status(401).json({ message: "Token is not valid" });
+    res.status(400).send("Invalid token.");
+  }
+};
+
+export const isAdmin = (req, res, next) => {
+  const token = req.cookies.token;
+  if (!token) {
+    return res.status(401).send("Access denied. No token provided.");
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.role !== "ADMIN") {
+      return res.status(403).send("Access denied. Admins only.");
+    }
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(400).send("Invalid token.");
+  }
+};
+
+export const isCustomer = (req, res, next) => {
+  const token = req.cookies.token;
+  if (!token) {
+    return res.status(401).send("Access denied. No token provided.");
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.role !== "CUSTOMER") {
+      return res.status(403).send("Access denied. Customers only.");
+    }
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(400).send("Invalid token.");
   }
 };
