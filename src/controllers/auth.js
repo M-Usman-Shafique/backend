@@ -56,7 +56,7 @@ export const login = async (req, res) => {
         email === process.env.ADMIN_EMAIL &&
         password === process.env.ADMIN_SECRET
       ) {
-        user = { username: "Admin", email: process.env.ADMIN_EMAIL, role: "ADMIN", avatar: "admin.png" };
+        user = { username: "Admin", email: process.env.ADMIN_EMAIL, role: "ADMIN" };
       } else {
         return res.status(401).send("Invalid admin credentials");
       }
