@@ -15,6 +15,7 @@ export const register = async (req, res) => {
       email,
       password,
       role: "CUSTOMER",
+      avatar: "",
     });
 
     // Generate JWT for the customer
@@ -25,8 +26,16 @@ export const register = async (req, res) => {
 
     // Send JWT as a cookie
     res.cookie("token", token);
-    // res.redirect("/login");
-    return res.status(201).send("User registered successfully");
+    return res.status(201).json({
+      message: "Account registered successfully",
+      token: token,
+      user: {
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar,
+      },
+    });
   } catch (error) {
     return res
       .status(500)
@@ -56,7 +65,11 @@ export const login = async (req, res) => {
         email === process.env.ADMIN_EMAIL &&
         password === process.env.ADMIN_SECRET
       ) {
-        user = { username: "Admin", email: process.env.ADMIN_EMAIL, role: "ADMIN" };
+        user = {
+          username: "Admin",
+          email: process.env.ADMIN_EMAIL,
+          role: "ADMIN",
+        };
       } else {
         return res.status(401).send("Invalid admin credentials");
       }
@@ -80,7 +93,12 @@ export const login = async (req, res) => {
     // Send user details and token in the response
     return res.status(200).json({
       message: `Successfully logged in as ${user.role.toLowerCase()}`,
-      user: { username: user.username, email: user.email, role: user.role, avatar: user.avatar },
+      user: {
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar,
+      },
       token: token,
     });
   } catch (error) {
