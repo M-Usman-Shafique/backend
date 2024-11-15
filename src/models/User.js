@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema({
   },
   avatar: {
     type: String,
-    default: "default.png",
+    default: "default.jpg",
   },
 });
 

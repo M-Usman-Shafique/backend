@@ -24,10 +24,7 @@ export const register = async (req, res) => {
     );
 
     // Send JWT as a cookie
-    res.cookie("token", token, {
-      httpOnly: true, // Prevents client-side JS from accessing the cookie
-      sameSite: "strict", // Prevents CSRF attacks
-    });
+    res.cookie("token", token);
     // res.redirect("/login");
     return res.status(201).send("User registered successfully");
   } catch (error) {
@@ -41,53 +38,51 @@ export const login = async (req, res) => {
   const { email, password, role } = req.body;
 
   try {
+    let user;
+
+    // Handle customer login
     if (role === "CUSTOMER") {
-      // Find customer by email
-      let user = await User.findOne({ email, role: "CUSTOMER" });
+      user = await User.findOne({ email, role: "CUSTOMER" });
       if (!user) return res.status(400).send("User not found");
 
-      // Validate the password using the Mongoose password validation method
       const isValidPassword = await user.isPasswordValid(password);
       if (!isValidPassword) {
         return res.status(401).send("Invalid login credentials");
       }
-
-      // Generate JWT with user role
-      let token = jwt.sign(
-        { email: user.email, userId: user._id, role: user.role },
-        process.env.JWT_SECRET
-      );
-
-      // Set the token as an HTTP-only cookie
-      res.cookie("token", token, {
-        httpOnly: true,
-        sameSite: "strict",
-      });
-      return res.status(200).send("Login successful as Customer");
-    } else if (role === "ADMIN") {
-      // Handle admin login by checking against .env credentials
+    }
+    // Handle admin login
+    else if (role === "ADMIN") {
       if (
         email === process.env.ADMIN_EMAIL &&
         password === process.env.ADMIN_SECRET
       ) {
-        // Generate JWT for admin
-        let token = jwt.sign(
-          { email: process.env.ADMIN_EMAIL, role: "ADMIN" },
-          process.env.JWT_SECRET
-        );
-
-        // Set JWT cookie for admin
-        res.cookie("token", token, {
-          httpOnly: true,
-          sameSite: "strict",
-        });
-        return res.status(200).send("Login successful as Admin");
+        user = { username: "Admin", email: process.env.ADMIN_EMAIL, role: "ADMIN", avatar: "admin.png" };
       } else {
         return res.status(401).send("Invalid admin credentials");
       }
     } else {
       return res.status(400).send("Invalid role selection");
     }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { email: user.email, userId: user._id, role: user.role },
+      process.env.JWT_SECRET
+    );
+
+    // Set the token as an HTTP-only cookie
+    res.cookie("token", token, {
+      httpOnly: false,
+      sameSite: "None",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    // Send user details and token in the response
+    return res.status(200).json({
+      message: `Successfully logged in as ${user.role.toLowerCase()}`,
+      user: { username: user.username, email: user.email, role: user.role, avatar: user.avatar },
+      token: token,
+    });
   } catch (error) {
     return res
       .status(500)
@@ -97,6 +92,5 @@ export const login = async (req, res) => {
 
 export const logout = (req, res) => {
   res.cookie("token", "", { maxAge: 0 });
-  // res.redirect("/login");
-  return res.status(200).send("Logout successful");
+  return res.status(200).json({ message: "Logout successful" });
 };

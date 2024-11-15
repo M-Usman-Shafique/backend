@@ -1,10 +1,13 @@
 // src/middlewares/auth.js
 import jwt from "jsonwebtoken";
 
-export const isAuthenticated = (req, res, next) => {
+export const isAuthentic = (req, res, next) => {
   const token = req.cookies.token;
+
   if (!token) {
-    return res.status(401).send("Access denied. No token provided.");
+    return res
+      .status(401)
+      .json({ message: "Access denied. No token provided." });
   }
 
   try {
@@ -12,7 +15,7 @@ export const isAuthenticated = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(400).send("Invalid token.");
+    return res.status(400).json({ message: "Invalid token" });
   }
 };
 

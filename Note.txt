@@ -42,3 +42,6 @@ b. ADMIN
 
 If he selects "CUSTOMER", then authenticate/validate him on the basis of users' credentials that we have stored in MongoDB by registring users to our app.
 If he selects "ADMIN", then authenticate/validate him on the basis of email and password I set in .env file under the ADMIN_EMAIL and ADMIN_SECRET variables. And after successful auth assign him "ADMIN" role."
+
+I want to integrate stripe's payment gateway to my full-stack ecommerce website (built using Next.JS, Express.JS and MongoDB). As the customer clicks the "Checkout" button, check if the user is already logged in or not. If not then redirect him to "auth/login" page. If he's already logged in, then redirect him to the stripe's payment form with all the details (user id, total price, products/cartItems that he want to buy etc.) necessary to perform a checkout. For this purpose, create a checkout controller for the following route and handle the complete backend logic there:
+router.post("/checkout", checkout)
