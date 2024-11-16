@@ -9,7 +9,12 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT;
 
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
 
 // Middleware to parse JSON otherwise the req.body will be undefined:
 app.use(express.json());

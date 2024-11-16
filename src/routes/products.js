@@ -20,10 +20,10 @@ router.get("/", getProducts);
 router.get("/visibleProducts", getVisibleProducts);
 router.get("/search", searchByTitle); // http://localhost:3000/api/products/search?title=<product-title>
 router.get("/:id", getProductById);
-router.post("/", upload.array("files"), isAdmin, addProduct);
-router.put("/:id", upload.array("files"), isAdmin, updateProduct);
+router.post("/", upload.array("files"), addProduct);
+router.put("/:id", upload.array("files"), updateProduct);
 router.post("/checkout", checkout);
-router.delete("/:id", isAdmin, deleteProduct);
-router.delete("/", isAdmin, deleteProducts);
+router.delete("/:id", deleteProduct);
+router.delete("/", deleteProducts);
 
 export default router;
