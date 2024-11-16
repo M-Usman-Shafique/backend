@@ -9,7 +9,7 @@ import {
 const router = Router();
 
 router.get("/", getCategories);
-router.get("/search", searchByCategory); // http://localhost:3000/api/category/search?categoryId=<categoryId>
+router.get("/search", searchByCategory); // http://localhost:8000/api/category/search?categoryId=<categoryId>
 router.get("/:id", getCategoryById);
 
 export default router;

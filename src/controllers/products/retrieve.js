@@ -14,6 +14,17 @@ export const getProducts = async (req, res) => {
   }
 };
 
+export const getVisibleProducts = async (req, res) => {
+  try {
+    const visibleProducts = await Product.find({ status: "visible" });
+
+    res.status(200).json(visibleProducts);
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    res.status(500).json("Failed to fetch visible products");
+  }
+};
+
 export const getProductById = async (req, res) => {
   const productId = req.params.id;
 

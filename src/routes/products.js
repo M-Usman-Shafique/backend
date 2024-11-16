@@ -1,6 +1,9 @@
 // src/routes/products.js
 import { Router } from "express";
-import { getProducts } from "../controllers/products/retrieve.js";
+import {
+  getProducts,
+  getVisibleProducts,
+} from "../controllers/products/retrieve.js";
 import { searchByTitle } from "../controllers/products/search.js";
 import { getProductById } from "../controllers/products/retrieve.js";
 import { addProduct } from "../controllers/products/add.js";
@@ -14,6 +17,7 @@ import { isAdmin } from "../middlewares/auth.js";
 const router = Router();
 
 router.get("/", getProducts);
+router.get("/visibleProducts", getVisibleProducts);
 router.get("/search", searchByTitle); // http://localhost:3000/api/products/search?title=<product-title>
 router.get("/:id", getProductById);
 router.post("/", upload.array("files"), isAdmin, addProduct);

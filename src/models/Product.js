@@ -27,6 +27,11 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    status: {
+      type: String,
+      enum: ["hidden", "visible"],
+      default: "visible",
+    },
     images: [imageSchema],
     categoryId: {
       type: mongoose.Schema.Types.ObjectId,

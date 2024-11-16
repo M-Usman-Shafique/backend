@@ -54,3 +54,20 @@ export const isCustomer = (req, res, next) => {
     res.status(400).send("Invalid token.");
   }
 };
+
+export const isPublic = (req, res, next) => {
+  const token = req.cookies.token;
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(400).json({ message: "Invalid token" });
+  }
+};

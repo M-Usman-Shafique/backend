@@ -15,20 +15,6 @@ export const getCategories = async (req, res) => {
   }
 };
 
-export const getCategoryById = async (req, res) => {
-  const categoryId = req.params.id;
-
-  try {
-    const category = await Category.findById(categoryId).lean();
-    if (!category) return res.sendStatus(404);
-
-    res.status(200).json(category);
-  } catch (error) {
-    console.error("Error retrieving category:", error);
-    res.status(500).json({ message: "Failed to retrieve category" });
-  }
-};
-
 export const searchByCategory = async (req, res) => {
   const { categoryId } = req.query;
 
@@ -45,5 +31,19 @@ export const searchByCategory = async (req, res) => {
   } catch (error) {
     console.error("Error retrieving products by category:", error);
     return res.status(500).json({ message: "Failed to retrieve products" });
+  }
+};
+
+export const getCategoryById = async (req, res) => {
+  const categoryId = req.params.id;
+
+  try {
+    const category = await Category.findById(categoryId).lean();
+    if (!category) return res.sendStatus(404);
+
+    res.status(200).json(category);
+  } catch (error) {
+    console.error("Error retrieving category:", error);
+    res.status(500).json({ message: "Failed to retrieve category" });
   }
 };
