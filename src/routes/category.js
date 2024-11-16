@@ -1,15 +1,19 @@
 // src/routes/category.js
 import { Router } from "express";
 import {
-  getCategories,
+  adminCategories,
+  adminCategorySearch,
   getCategoryById,
-  searchByCategory,
+  publicCategories,
+  publicCategorySearch,
 } from "../controllers/category.js";
 
 const router = Router();
 
-router.get("/", getCategories);
-router.get("/search", searchByCategory); // http://localhost:8000/api/category/search?categoryId=<categoryId>
+router.get("/", adminCategories);
+router.get("/public", publicCategories);
+router.get("/admin-search", adminCategorySearch); // http://localhost:8000/api/category/search?categoryId=<categoryId>
+router.get("/public-search", publicCategorySearch);
 router.get("/:id", getCategoryById);
 
 export default router;
