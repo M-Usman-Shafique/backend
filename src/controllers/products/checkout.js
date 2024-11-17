@@ -6,12 +6,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const checkout = async (req, res) => {
   const { cartItems, userId, totalAmount } = req.body;
-
-  console.log("req.cookies.token:", req.cookies.token);
+  const token = req.cookies.token;
 
   try {
     // 1. Check if user is authenticated by verifying the token
-    const token = req.cookies.token;
     if (!token) return res.status(401).send("Unauthorized. Please login..");
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -25,13 +23,13 @@ export const checkout = async (req, res) => {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: cartItems.map((item) => {
-        console.log("item:", item);
+        // console.log("item:", item);
         return {
           price_data: {
             currency: "usd",
             product_data: {
               name: item.title,
-              images: item.images[0].url,
+              images: item.images.map((image) => image.url),
             },
             unit_amount: Math.round(item.price * 100),
           },
@@ -39,8 +37,8 @@ export const checkout = async (req, res) => {
         };
       }),
       mode: "payment",
-      success_url: `${process.env.FRONTEND_URL}/order/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.FRONTEND_URL}/cart`,
+      success_url: `${process.env.CLIENT_URL}/order/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.CLIENT_URL}/cart`,
       metadata: {
         userId,
         totalAmount,
