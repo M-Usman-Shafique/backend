@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 
 export const isAuthentic = (req, res, next) => {
   const token = req.cookies.token;
+  console.log(token);
 
   if (!token) {
     return res
@@ -21,6 +22,7 @@ export const isAuthentic = (req, res, next) => {
 
 export const isAdmin = (req, res, next) => {
   const token = req.cookies.token;
+
   if (!token) {
     return res.status(401).send("Access denied. No token provided.");
   }
@@ -52,5 +54,48 @@ export const isCustomer = (req, res, next) => {
     next();
   } catch (error) {
     res.status(400).send("Invalid token.");
+  }
+};
+
+export const isNotAdmin = (req, res, next) => {
+  const token = req.cookies.token;
+
+  if (!token) {
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (decoded.role === "ADMIN") {
+      return res
+        .status(403)
+        .send("Access denied. Admins cannot access this route.");
+    }
+
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(400).send("Invalid token.");
+  }
+};
+
+export const isPublic = (req, res, next) => {
+  const token = req.cookies.token;
+
+  if (!token) {
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (decoded.role === "ADMIN" || decoded.role === "CUSTOMER") {
+      return res.status(403).send("First logout then try again!");
+    }
+
+    next();
+  } catch (error) {
+    next();
   }
 };

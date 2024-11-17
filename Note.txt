@@ -13,3 +13,10 @@ Verification
 I want to integrate stripe's payment gateway to my full-stack ecommerce website (built using Next.JS, Express.JS and MongoDB). As the customer clicks the "Checkout" button, check if the user is already logged in or not. If not then redirect him to "auth/login" page. If he's already logged in, then redirect him to the stripe's payment form with all the details (user id, total price, products/cartItems that he want to buy etc.) necessary to perform a checkout. For this purpose, create a checkout controller for the following route and handle the complete backend logic there:
 router.post("/checkout", checkout)
 
+
+
+
+I'm building an e-commmerce website using Next.JS (as frontend) and Express.JS (as backend). For users' (i.e. Admin's and Customer's) authentication I use JWT. When a user (Admin or Customer) login I generated a JWT and stored into browser's cookies so that everytime I make an HTTP request, there will be no need to attach the JWT with the request's header. Then I created two auth middlewares (i.e. isAdmin and isCustomer) to restrict the access of certain routes for specific users. Then I logged in to my website as Admin and try to make a get request to the server for a route (which was restricted by "isAdmin" middlware for non-admin users) to retrieve all the products (stored in MongoDB) but the request failed with unauthorized (401) error. To debug the issue I logged the cookies inside "isAdmin" middleware and then made a get request again and found this:
+[Object: null prototype] {}
+Why is it so? Why cookies aren't being receivied at the server end?
+

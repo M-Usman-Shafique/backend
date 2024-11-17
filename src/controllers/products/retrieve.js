@@ -1,7 +1,7 @@
 // src/controllers/products/retrieve.js
 import { Product } from "../../models/Product.js";
 
-export const getProducts = async (req, res) => {
+export const getAllProducts = async (req, res) => {
   try {
     // Retrieve all products from the database
     const products = await Product.find();

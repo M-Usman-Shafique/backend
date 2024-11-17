@@ -1,13 +1,13 @@
 // src/routes/auth.js
 import { Router } from "express";
 import { register, login, logout } from "../controllers/auth.js";
-import { isAuthentic } from "../middlewares/auth.js";
+import { isAuthentic, isPublic } from "../middlewares/auth.js";
 
 const router = Router();
 
-router.post("/register", register);
+router.post("/register", isPublic, register);
 
-router.post("/login", login);
+router.post("/login", isPublic, login);
 
 router.post("/logout", logout);
 
