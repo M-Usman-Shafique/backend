@@ -8,5 +8,5 @@ Validation
 Verification
 
 
-
-On clicking the "Checkout" button available at the frontend cart page, the user is redirected to the stripe's checkout page and after reaching at the stripe's checkout page, all the order's details optimistically stored into MongoDB before the user submits his payment card details and before the stripe's payment gateway verifies user's card details and before an actual order is placed. This phenomena leads to a potential problem. Guess what?
+stripe login
+stripe listen --forward-to localhost:8000/webhook

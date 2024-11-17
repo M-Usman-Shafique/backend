@@ -5,6 +5,7 @@ import connectDB from "./src/configs/mongodb.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import routes from "./src/routes/router.js";
+import { webhook } from "./src/controllers/stripe/webhook.js";
 
 dotenv.config();
 const app = express();
@@ -16,6 +17,9 @@ app.use(
     credentials: true,
   })
 );
+
+app.post("/webhook", express.raw({ type: "application/json" }), webhook);
+
 app.use(express.json());
 app.use(cookieParser());
 
