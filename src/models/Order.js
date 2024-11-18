@@ -14,8 +14,8 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Pending", "Delivered", "Cancelled"],
-      default: "Pending",
+      enum: ["Processing", "Completed", "Cancelled"],
+      default: "Processing",
     },
     stripeSessionId: {
       type: String,

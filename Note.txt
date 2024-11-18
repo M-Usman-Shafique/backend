@@ -15,3 +15,7 @@ stripe listen --forward-to localhost:8000/api/orders/webhook
 
 import bodyParser from "body-parser";
 bodyParser.raw
+
+
+
+http://localhost:3000/order/success?session_id=cs_test_b18vAFeKwuPmhfBfnooUGd6RhiOBrEoK2FRRR3BIRRtWUDHvTn3MkEP28h

@@ -29,7 +29,7 @@ export const checkout = async (req, res) => {
         }),
         mode: "payment",
         success_url: `${process.env.CLIENT_URL}/order/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${process.env.CLIENT_URL}/cart`,
+        cancel_url: `${process.env.CLIENT_URL}/order/cancel?session_id={CHECKOUT_SESSION_ID}`,
         metadata: {
           userId,
         },
