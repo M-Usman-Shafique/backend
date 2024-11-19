@@ -10,7 +10,8 @@ import {
 
 export const updateProduct = async (req, res) => {
   try {
-    const { title, description, brand, price, stock, categoryName } = req.body;
+    const { title, description, brand, price, stock, status, categoryName } =
+      req.body;
     const productId = req.params.id;
     const removedImages = JSON.parse(req.body.removedImages || "[]");
 
@@ -42,6 +43,7 @@ export const updateProduct = async (req, res) => {
     product.brand = brand;
     product.price = parseFloat(price);
     product.stock = parseInt(stock, 10);
+    product.status = status;
     product.categoryId = category._id;
     product.categoryName = category.name;
 

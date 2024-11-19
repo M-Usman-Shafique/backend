@@ -25,7 +25,7 @@ export const publicCategories = async (req, res) => {
       categories.map(async (category) => {
         const hasVisibleProducts = await Product.exists({
           categoryId: category._id,
-          status: "visible",
+          status: "Visible",
         });
         return hasVisibleProducts ? category : null;
       })
@@ -40,7 +40,6 @@ export const publicCategories = async (req, res) => {
     res.status(500).json({ message: "Failed to fetch categories" });
   }
 };
-
 
 export const adminCategorySearch = async (req, res) => {
   const { categoryId } = req.query;
@@ -65,7 +64,10 @@ export const publicCategorySearch = async (req, res) => {
   const { categoryId } = req.query;
 
   try {
-    const products = await Product.find({ categoryId, status: "visible" }).populate("categoryId");
+    const products = await Product.find({
+      categoryId,
+      status: "Visible",
+    }).populate("categoryId");
 
     if (!products || products.length === 0) {
       return res
@@ -79,7 +81,6 @@ export const publicCategorySearch = async (req, res) => {
     return res.status(500).json({ message: "Failed to retrieve products" });
   }
 };
-
 
 export const getCategoryById = async (req, res) => {
   const categoryId = req.params.id;

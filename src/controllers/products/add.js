@@ -10,7 +10,7 @@ export const addProduct = async (req, res) => {
     // console.log("Request Files:", req.files);
     // console.log("Request Body:", req.body);
 
-    const { title, description, brand, price, stock, categoryName } = req.body;
+    const { title, description, brand, price, stock, status, categoryName } = req.body;
 
     const imageURLs = await uploadImagesToCloudinary(req.files);
 
@@ -18,11 +18,12 @@ export const addProduct = async (req, res) => {
 
     // Create product instance using Product schema:
     const product = new Product({
-      title: title,
-      description: description,
-      brand: brand,
+      title,
+      description,
+      brand,
       price: parseFloat(price),
       stock: parseInt(stock, 10),
+      status,
       images: imageURLs,
       categoryId: category._id,
       categoryName: category.name,

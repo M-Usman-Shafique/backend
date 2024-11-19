@@ -1,5 +1,5 @@
-I'm building an e-commmerce website using Next.JS for frontend and Express.JS for backend.
-I created REST APIs using Express.JS to add, get and delete products and successfully integrated them with the frontend.
+I built a full-stack e-commmerce website using Next.JS and Express.JS. I implemented user auth via JWT auth. As a user login to my website, I generate a JWT and store it in user's browser's cookies and sent user's entire login details (username, email, avatar etc.) to the frontend. At frontend, I received user's login details and stored them in global state using redux toolkit (presist/localstorage). On the basis of these user details (stored into localstorage using redux toolkit) I show user's name, email, avatar etc. at the top right corner of my website inside navbar. But here's a problem: as the user closes the browser, the JWT stored into cookies gets removed from the cookies but the global state which is stored into localstorage using redux-toolkit remains stored. As a result, the user doesn't remain login/authenticated but his user details (name, email, avatar etc.) keeps displaying in the navbar. how to fix this issue?
+
 
 
 Auth

@@ -31,7 +31,7 @@ app.use("/api", routes);
 connectDB()
   .then(async () => {
     app.listen(port, () => {
-      console.warn(`Server is running at port ${port}`);
+      console.warn(`Server is listening at http://localhost:${port}`);
     });
   })
   .catch((err) => {

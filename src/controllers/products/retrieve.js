@@ -16,7 +16,7 @@ export const getAllProducts = async (req, res) => {
 
 export const getVisibleProducts = async (req, res) => {
   try {
-    const visibleProducts = await Product.find({ status: "visible" });
+    const visibleProducts = await Product.find({ status: "Visible" });
 
     res.status(200).json(visibleProducts);
   } catch (error) {

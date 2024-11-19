@@ -67,7 +67,8 @@ export const login = async (req, res) => {
     // Generate & set JWT
     const token = jwt.sign(
       { userId: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
     );
 
     res.cookie("token", token, {
@@ -93,6 +94,36 @@ export const login = async (req, res) => {
     return res
       .status(500)
       .send(`An error occurred during login: ${error.message}`);
+  }
+};
+
+export const validateJWT = async (req, res) => {
+  const token = req.cookies.token;
+
+  if (!token) {
+    return res.status(401).send("No token provided");
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // console.log(decoded);
+    const user = await User.findById(decoded.userId);
+
+    if (!user) {
+      return res.status(404).send("User not found");
+    }
+
+    return res.status(200).json({
+      user: {
+        userId: user._id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar,
+      },
+    });
+  } catch (error) {
+    return res.status(401).send("Invalid or expired token");
   }
 };
 
