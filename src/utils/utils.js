@@ -1,3 +1,4 @@
+// src/utils/utils.js
 import fs from "fs";
 import { Category } from "../models/Category.js";
 import cloudinary from "../configs/cloudinary.js";

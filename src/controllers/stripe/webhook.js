@@ -20,15 +20,29 @@ export const webhook = async (req, res) => {
 
   const session = event.data.object;
 
-  if (
-    event.type === "checkout.session.completed" ||
-    event.type === "payment_intent.succeeded"
-  ) {
-    console.log("Payment succeeded. Order is placed.");
-  } else if (event.type === "checkout.session.expired") {
+  if (event.type === "checkout.session.completed") {
     try {
-      const stripeSessionId = session.id;
-      const deletedOrder = await Order.findOneAndDelete({ stripeSessionId });
+      const updatedOrder = await Order.findOneAndUpdate(
+        { stripeSessionId: session.id, status: "Cancelled" },
+        { status: "Processing" },
+        { new: true }
+      );
+      if (updatedOrder) {
+        console.log(
+          `Payment succeeded... Order ${updatedOrder._id} is in Processing phase now.`
+        );
+      } else {
+        console.log(`No cancelled order found with session ID: ${session.id}`);
+      }
+    } catch (err) {
+      console.error("Error updating order status:", err);
+    }
+  } else if (event.type === "checkout.session.expired") {
+    console.log("Events:", event.type);
+    try {
+      const deletedOrder = await Order.findOneAndDelete({
+        stripeSessionId: session.id,
+      });
 
       if (deletedOrder) {
         console.log(
