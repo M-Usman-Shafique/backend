@@ -1,6 +1,6 @@
 // src/controllers/auth.js
 import jwt from "jsonwebtoken";
-import { User } from "../models/User.js";
+import { User } from "../../models/User.js";
 
 export const register = async (req, res) => {
   let { username, email, password } = req.body;
