@@ -12,6 +12,6 @@ router.post("/checkout", isCustomer, checkout);
 router.post("/webhook", express.raw({ type: "application/json" }), webhook);
 router.get("/success", isCustomer, success);
 router.get("/", isAuthentic, getAllOrders);
-router.get("/:userId", isAuthentic, getAllOrders);
+router.get("/:userId", isCustomer, getAllOrders);
 
 export default router;

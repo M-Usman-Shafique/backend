@@ -25,8 +25,8 @@ const orderSchema = new mongoose.Schema(
       {
         productId: {
           type: mongoose.Schema.Types.ObjectId,
-          required: true,
           ref: "Product",
+          required: true,
         },
         price: {
           type: Number,

@@ -34,6 +34,12 @@ const userSchema = new mongoose.Schema({
       type: String,
     },
   },
+  favorites: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Product",
+    },
+  ],
 });
 
 // Password hashing middleware before saving user to DB
