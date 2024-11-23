@@ -51,7 +51,7 @@ export const getVisibleProducts = async (req, res) => {
       skip + limit < totalVisibleProducts ? skip + limit : null;
 
     res.status(200).json({
-      visibleProducts,
+      products: visibleProducts,
       meta: {
         currentPage: page,
         totalPages: Math.ceil(totalVisibleProducts / limit),
