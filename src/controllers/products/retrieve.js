@@ -3,11 +3,29 @@ import { Product } from "../../models/Product.js";
 
 export const getAllProducts = async (req, res) => {
   try {
-    // Retrieve all products from the database
-    const products = await Product.find();
+    const limit = parseInt(req.query._limit) || 10;
+    const page = parseInt(req.query._page) || 1;
 
-    // Send the products back to the client
-    res.status(200).json(products);
+    const skip = (page - 1) * limit;
+
+    // Fetch the products based on limit and skip
+    const products = await Product.find().skip(skip).limit(limit);
+
+    // Get total product count
+    const totalProducts = await Product.countDocuments();
+
+    // Calculate next cursor (skip + limit) or null if it's the last page
+    const nextCursor = skip + limit < totalProducts ? skip + limit : null;
+
+    res.status(200).json({
+      products,
+      meta: {
+        currentPage: page,
+        totalPages: Math.ceil(totalProducts / limit),
+        totalProducts,
+        nextCursor,
+      },
+    });
   } catch (error) {
     console.error("Error fetching products:", error);
     res.status(500).json({ message: "Failed to fetch products" });
@@ -16,12 +34,34 @@ export const getAllProducts = async (req, res) => {
 
 export const getVisibleProducts = async (req, res) => {
   try {
-    const visibleProducts = await Product.find({ status: "Visible" });
+    const limit = parseInt(req.query._limit) || 10;
+    const page = parseInt(req.query._page) || 1;
 
-    res.status(200).json(visibleProducts);
+    const skip = (page - 1) * limit;
+
+    const visibleProducts = await Product.find({ status: "Visible" })
+      .skip(skip)
+      .limit(limit);
+
+    const totalVisibleProducts = await Product.countDocuments({
+      status: "Visible",
+    });
+
+    const nextCursor =
+      skip + limit < totalVisibleProducts ? skip + limit : null;
+
+    res.status(200).json({
+      visibleProducts,
+      meta: {
+        currentPage: page,
+        totalPages: Math.ceil(totalVisibleProducts / limit),
+        totalVisibleProducts,
+        nextCursor,
+      },
+    });
   } catch (error) {
-    console.error("Error fetching products:", error);
-    res.status(500).json("Failed to fetch visible products");
+    console.error("Error fetching visible products:", error);
+    res.status(500).json({ message: "Failed to fetch visible products" });
   }
 };
 
