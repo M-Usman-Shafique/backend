@@ -10,4 +10,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD [ "node", "express.js" ]
+CMD [ "node", "index.js" ]
