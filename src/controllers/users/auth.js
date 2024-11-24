@@ -62,7 +62,7 @@ export const login = async (req, res) => {
     const isValidPassword = await user.isPasswordValid(password);
     if (!isValidPassword) {
       return res.status(401).send("Invalid login credentials");
-    }kw
+    }
 
     // Generate & set JWT
     const token = jwt.sign(
