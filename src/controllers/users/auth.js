@@ -98,9 +98,9 @@ export const login = async (req, res) => {
 };
 
 export const validateJWT = async (req, res) => {
-  const token = req.cookies.token;
+  const token = req.cookies.token || req.cookies._vcid;
 
-  console.log("validation req token:", token);
+  console.log("_vcid:", token);
 
   if (!token) {
     console.log("No token provided");
