@@ -72,8 +72,8 @@ export const login = async (req, res) => {
     );
 
     res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      httpOnly: false,
+      secure: false,
       sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -98,12 +98,7 @@ export const login = async (req, res) => {
 };
 
 export const validateJWT = async (req, res) => {
-  const vcid = req.cookies._vcid;
-  const jwt = req.cookies.token;
-  const token = jwt || vcid;
-
-  console.log("vcid:", vcid);
-  console.log("jwt:", jwt);
+  const token = req.cookies.token;
   console.log("token:", token);
 
   if (!token) {
