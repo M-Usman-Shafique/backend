@@ -15,8 +15,8 @@ import { isAdmin, isNotAdmin } from "../middlewares/auth.js";
 
 const router = Router();
 
-router.get("/", isAdmin, getAllProducts);
-router.get("/visibleProducts", isNotAdmin, getVisibleProducts);
+router.get("/all", isAdmin, getAllProducts);
+router.get("/visible", isNotAdmin, getVisibleProducts);
 // router.get("/search", searchByTitle); // http://localhost:3000/api/products/search?title=<product-title>
 router.get("/:id", getProductById);
 router.post("/", upload.array("files"), isAdmin, addProduct);

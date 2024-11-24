@@ -41,7 +41,7 @@ export const publicCategories = async (req, res) => {
   }
 };
 
-export const adminCategorySearch = async (req, res) => {
+export const adminCategoryFilter = async (req, res) => {
   const { categoryId } = req.query;
 
   try {
@@ -60,7 +60,7 @@ export const adminCategorySearch = async (req, res) => {
   }
 };
 
-export const publicCategorySearch = async (req, res) => {
+export const publicCategoryFilter = async (req, res) => {
   const { categoryId } = req.query;
 
   try {
