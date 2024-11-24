@@ -62,7 +62,7 @@ export const login = async (req, res) => {
     const isValidPassword = await user.isPasswordValid(password);
     if (!isValidPassword) {
       return res.status(401).send("Invalid login credentials");
-    }
+    }kw
 
     // Generate & set JWT
     const token = jwt.sign(
@@ -72,8 +72,8 @@ export const login = async (req, res) => {
     );
 
     res.cookie("token", token, {
-      httpOnly: false,
-      secure: false,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
