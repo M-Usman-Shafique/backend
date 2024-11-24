@@ -3,18 +3,24 @@ import { Product } from "../../models/Product.js";
 
 export const getAllProducts = async (req, res) => {
   try {
-    const limit = parseInt(req.query._limit) || 10;
-    const page = parseInt(req.query._page) || 1;
+    const { categoryId, categoryName, _limit, _page } = req.query;
 
+    const limit = parseInt(_limit) || 10;
+    const page = parseInt(_page) || 1;
     const skip = (page - 1) * limit;
 
-    // Fetch the products based on limit and skip
-    const products = await Product.find().skip(skip).limit(limit);
+    const filter = {};
+    if (categoryId) {
+      filter.categoryId = categoryId;
+    }
+    if (categoryName) {
+      filter.categoryName = categoryName;
+    }
 
-    // Get total product count
-    const totalProducts = await Product.countDocuments();
+    const products = await Product.find(filter).skip(skip).limit(limit);
 
-    // Calculate next cursor (skip + limit) or null if it's the last page
+    const totalProducts = await Product.countDocuments(filter);
+
     const nextCursor = skip + limit < totalProducts ? skip + limit : null;
 
     res.status(200).json({
@@ -32,20 +38,28 @@ export const getAllProducts = async (req, res) => {
   }
 };
 
+
 export const getVisibleProducts = async (req, res) => {
   try {
-    const limit = parseInt(req.query._limit) || 10;
-    const page = parseInt(req.query._page) || 1;
+    const { categoryId, categoryName, _limit, _page } = req.query;
 
+    const limit = parseInt(_limit) || 10;
+    const page = parseInt(_page) || 1;
     const skip = (page - 1) * limit;
 
-    const visibleProducts = await Product.find({ status: "Visible" })
+    const filter = { status: "Visible" };
+    if (categoryId) {
+      filter.categoryId = categoryId;
+    }
+    if (categoryName) {
+      filter.categoryName = categoryName;
+    }
+
+    const visibleProducts = await Product.find(filter)
       .skip(skip)
       .limit(limit);
 
-    const totalVisibleProducts = await Product.countDocuments({
-      status: "Visible",
-    });
+    const totalVisibleProducts = await Product.countDocuments(filter);
 
     const nextCursor =
       skip + limit < totalVisibleProducts ? skip + limit : null;
@@ -64,6 +78,7 @@ export const getVisibleProducts = async (req, res) => {
     res.status(500).json({ message: "Failed to fetch visible products" });
   }
 };
+
 
 export const getProductById = async (req, res) => {
   const productId = req.params.id;
