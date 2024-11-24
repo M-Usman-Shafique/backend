@@ -17,14 +17,18 @@ export const register = async (req, res) => {
       role: "CUSTOMER",
     });
 
-    // Generate JWT for the customer
     let token = jwt.sign(
       { email: user.email, userId: user._id, role: user.role },
       process.env.JWT_SECRET
     );
 
-    // Send JWT as a cookie
-    res.cookie("token", token);
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "None",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
     return res.status(201).json({
       message: "Account registered successfully",
       token: token,
@@ -47,24 +51,20 @@ export const login = async (req, res) => {
   const { email, password, role } = req.body;
 
   try {
-    // Validate role
     if (!["CUSTOMER", "ADMIN"].includes(role)) {
       return res.status(400).send("Invalid role selection");
     }
 
-    // Find user by email and role
     const user = await User.findOne({ email, role });
     if (!user) {
       return res.status(400).send(`User with ${role} role not found`);
     }
 
-    // Validate password
     const isValidPassword = await user.isPasswordValid(password);
     if (!isValidPassword) {
       return res.status(401).send("Invalid login credentials");
     }
 
-    // Generate & set JWT
     const token = jwt.sign(
       { userId: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
@@ -72,13 +72,12 @@ export const login = async (req, res) => {
     );
 
     res.cookie("token", token, {
-      httpOnly: false,
-      secure: false,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    // Send user details and token in the response
     return res.status(200).json({
       message: `Successfully logged in as ${user.role.toLowerCase()}`,
       user: {
