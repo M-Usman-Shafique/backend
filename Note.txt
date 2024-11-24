@@ -1,9 +1,4 @@
-I'm building a full-stack e-commmerce website using Next.JS, Express.JS and MongoDB (with mongoose). I implemented the user auth with the help of JWT auth. As a user login to my website, I generate a JWT and store it in user's browser's cookies. I have stored many products' data in my MongoDB and to display this data on my website's homepage i used infinite scroll approach using useInfiniteQuery hook from tanstack/react-query. Each product stored into my database belongs to a specific category and while adding each product into MongoDB I use to store the category name and category id in the product document as you can see in my products schema:
-
-
-
-Now I want to implment the filter by category feature to my website i.e. as a user/customer lands at my website's homepage I use to show him all the available products using infinite scroll. But if he selects a particular category from the select option menu, then instead of showing all the products I want to show him peoducts only related to that category. How can I achieve it?
-I've aleady made a select option menu and have listed all the categories by name in the menu to let the user select his desired category. Now guide me what to do next? I think we should start from backend 1st. After selecting a category we should fetch all the products related to that category using the name or id of that category.
+I'm building a full-stack e-commmerce website using Next.JS, Express.JS and MongoDB (with mongoose). I implemented the user auth with the help of JWT auth. As a user login to my website, I generate a JWT and store it in user's browser's cookies.
 
 
 

@@ -1,30 +1,35 @@
 // src/utils/utils.js
-import fs from "fs";
 import { Category } from "../models/Category.js";
 import cloudinary from "../configs/cloudinary.js";
 
 export const uploadImagesToCloudinary = async (files) => {
-  const imageURLs = [];
-  for (const file of files) {
-    const filePath = file.path;
+  // Use Promise.all to upload all files concurrently
+  const imageURLs = await Promise.all(
+    files.map((file) => {
+      return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: "Ecommerce" },
+          (error, result) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve({
+                url: result.secure_url,
+                public_id: result.public_id,
+              });
+            }
+          }
+        );
 
-    const result = await cloudinary.uploader.upload(filePath, {
-      folder: "Ecommerce",
-    });
+        // Write the file buffer to the Cloudinary stream
+        stream.end(file.buffer);
+      });
+    })
+  );
 
-    // Delete file from disk after uploading to Cloudinary
-    fs.unlink(filePath, (err) => {
-      if (err) console.error("Error deleting file:", err);
-      else console.log("File deleted from disk storage");
-    });
-
-    imageURLs.push({
-      url: result.secure_url,
-      public_id: result.public_id,
-    });
-  }
   return imageURLs;
 };
+
 
 export const findOrCreateCategory = async (categoryName) => {
   let category = await Category.findOne({ name: categoryName });

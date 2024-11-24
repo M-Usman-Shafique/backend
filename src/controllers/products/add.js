@@ -7,8 +7,6 @@ import {
 
 export const addProduct = async (req, res) => {
   try {
-    // console.log("Request Files:", req.files);
-    // console.log("Request Body:", req.body);
 
     const { title, description, brand, price, stock, status, categoryName } = req.body;
 
@@ -16,7 +14,6 @@ export const addProduct = async (req, res) => {
 
     const category = await findOrCreateCategory(categoryName);
 
-    // Create product instance using Product schema:
     const product = new Product({
       title,
       description,
@@ -28,10 +25,8 @@ export const addProduct = async (req, res) => {
       categoryId: category._id,
       categoryName: category.name,
     });
-    // store the product into MongoDB:
     await product.save();
 
-    // Send a success response to the client
     res.status(201).json(product);
   } catch (error) {
     console.error("Error storing product:", error);
