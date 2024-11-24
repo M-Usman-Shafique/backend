@@ -100,18 +100,16 @@ export const login = async (req, res) => {
 export const validateJWT = async (req, res) => {
   const token = req.cookies.token;
 
+  console.log("validation req token:", token);
+
   if (!token) {
+    console.log("No token provided");
     return res.status(401).send("No token provided");
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     // console.log(decoded);
-    const now = Math.floor(Date.now() / 1000);
-
-    if (decoded.exp && decoded.exp < now) {
-      return res.status(401).send("Token expired");
-    }
 
     const user = await User.findById(decoded.userId);
 
