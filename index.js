@@ -27,7 +27,7 @@ app.use((req, res, next) => {
 app.use(cookieParser());
 
 app.get("/", (req, res) => {
-  res.status(200).send("Express server for E-store is listening...");
+  res.status(200).send(`Express server is listening at port ${port}`);
 });
 app.use("/api", routes);
 
