@@ -101,7 +101,6 @@ export const validateJWT = async (req, res) => {
   console.log("token:", token);
 
   if (!token) {
-    console.log("No token provided");
     return res.status(401).send("No token provided");
   }
 
