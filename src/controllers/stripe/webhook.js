@@ -5,6 +5,8 @@ import { stripe } from "./checkout.js";
 export const webhook = async (req, res) => {
   const sig = req.headers["stripe-signature"];
 
+  console.log("sig:", sig);
+
   let event;
   try {
     // Verify the webhook signature
@@ -19,6 +21,7 @@ export const webhook = async (req, res) => {
   }
 
   const session = event.data.object;
+  console.log("session:", session);
 
   if (event.type === "checkout.session.completed") {
     try {

@@ -1,23 +1,6 @@
 I'm building a full-stack e-commmerce website using Next.JS, Express.JS and MongoDB (with mongoose). I implemented the user auth using JWT. As a user login to my website, I generate a JWT and store it in user's browser's cookies and send the user's data (JWT, username, email, role, avatar) to the frontend. At the frontend, I receive the user's info and store it in redux persist (localstorage) to display the user's info (username, email, avatr etc.) on the frontend UI as long as the user is logged in. When a login request comes from the client to server, I generate and store the JWT in cookies using the following controller:
 
 
-But don't know why the token generated and stored by this controller in the client's cookies doesn't seem stored in the browser's cookies. Therefore, after receiving the JSON response I extract the token from the response and again store it in the browser's cookies using js-cookies package.
-
-Everything was working perfectly in the localhost development environment but after deploying my website (next.js frontend and express server) on Vercel I found a non-consistent attitude. Let me address this problem in comparison with the local dev environment:
-In the local environment, when I run my website on localhost, and opens the localstorage in chrome dev tools, I found these two redux states:
-1. persist:cart	{"items":"[]","totalPrice":"0","_persist":"{\"version\":-1,\"rehydrated\":true}"}
-2. persist:user	{"user":"null","token":"null","_persist":"{\"version\":-1,\"rehydrated\":true}"}
-
-Then after login, I found the following data in user-persist:
-token : "\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2NzM0ZDQ5MDc1MjBlZjQ2MTYxYWRmZjgiLCJlbWFpbCI6ImFsaUBlc3RvcmUuY29tIiwicm9sZSI6IkNVU1RPTUVSIiwiaWF0IjoxNzMyNDI5NDAxLCJleHAiOjE3MzMwMzQyMDF9.RzaWehWOM6lot6YWoWprtjyDLakD-MpT_YKM07brJeo\""
-user : "{\"userId\":\"6734d4907520ef46161adff8\",\"username\":\"Ali\",\"email\":\"ali@estore.com\",\"role\":\"CUSTOMER\",\"avatar\":{\"url\":\"https://res.cloudinary.com/dbk17t7z1/image/upload/v1732197199/Ecommerce/ziemgm73go6cwn8pw7le.png\",\"public_id\":\"Ecommerce/ziemgm73go6cwn8pw7le\"}}"
-_persist : "{\"version\":-1,\"rehydrated\":true}"
-
-After login, I can access everything that an authenticated user can access. Even if I reload the page, the data in both of persists (cart and user) remains intact and no information lost.
-But after deploying my website on vercel, when I first visit my website and opens the localstorage in chrome devtools, I found only one redux state i.e. "cart". And can't see the "user" state.
-Then after login, the "user" persist state suddenly appears in the localstorage under the "cart" persist just like in localstorage. Due to which I become able to access everything that an authenticated user can access. But when I reload the page, the "cart" persist remain intact just like in case of localhost, but the "user" persist again disappears from localstorage and due to it, I become unable to access anything that an authenticated user can access. Why is so and how to fix it?
-
-
 
 Auth
 Authorization
@@ -38,4 +21,6 @@ bodyParser.raw
 http://localhost:3000/order/success?session_id=cs_test_b18vAFeKwuPmhfBfnooUGd6RhiOBrEoK2FRRR3BIRRtWUDHvTn3MkEP28h
 
 
-https://nex-store-ashen.vercel.app/
+
+
+bg-gradient-to-br from-[#1a2a6c] via-purple-800 to-blue-800
