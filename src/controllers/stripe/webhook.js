@@ -6,6 +6,8 @@ export const webhook = async (req, res) => {
   const sig = req.headers["stripe-signature"];
 
   console.log("sig:", sig);
+  console.log("request body:", req.body);
+  console.log("secret:", process.env.STRIPE_WEBHOOK_SECRET);
 
   let event;
   try {
