@@ -29,7 +29,7 @@ export const isAdmin = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.role !== "ADMIN") {
+    if (decoded.role !== "Admin") {
       return res.status(403).send("Access denied. Admins only.");
     }
     req.user = decoded;
@@ -47,7 +47,7 @@ export const isCustomer = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.role !== "CUSTOMER") {
+    if (decoded.role !== "Customer") {
       return res.status(403).send("Access denied. Customers only.");
     }
     req.user = decoded;
@@ -67,7 +67,7 @@ export const isNotAdmin = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (decoded.role === "ADMIN") {
+    if (decoded.role === "Admin") {
       return res
         .status(403)
         .send("Access denied. Admins cannot access this route.");
@@ -90,7 +90,7 @@ export const isPublic = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (decoded.role === "ADMIN" || decoded.role === "CUSTOMER") {
+    if (decoded.role === "Admin" || decoded.role === "Customer") {
       return res.status(403).send("First logout then try again!");
     }
 

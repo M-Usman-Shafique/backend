@@ -14,7 +14,7 @@ export const register = async (req, res) => {
       username,
       email,
       password,
-      role: "CUSTOMER",
+      role: "Customer",
     });
 
     let token = jwt.sign(
@@ -51,7 +51,7 @@ export const login = async (req, res) => {
   const { email, password, role } = req.body;
 
   try {
-    if (!["CUSTOMER", "ADMIN"].includes(role)) {
+    if (!["Customer", "Admin"].includes(role)) {
       return res.status(400).send("Invalid role selection");
     }
 

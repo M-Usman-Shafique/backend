@@ -21,7 +21,7 @@ export const getAllOrders = async (req, res) => {
 
   try {
     let orders;
-    if (role === "ADMIN") {
+    if (role === "Admin") {
       orders = await Order.find().lean();
     } else {
       orders = await Order.find({ userId }).lean();

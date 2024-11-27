@@ -22,8 +22,8 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ["CUSTOMER", "ADMIN"],
-    default: "CUSTOMER",
+    enum: ["Customer", "Admin"],
+    default: "Customer",
   },
   avatar: {
     url: {
