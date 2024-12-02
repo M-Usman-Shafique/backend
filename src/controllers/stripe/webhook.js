@@ -1,5 +1,6 @@
 // src/controllers/stripe/webhooks.js
 import { Order } from "../../models/Order.js";
+import { sendEmail } from "../../utils/mail.js";
 import { stripe } from "./checkout.js";
 
 export const webhook = async (req, res) => {
@@ -7,7 +8,6 @@ export const webhook = async (req, res) => {
 
   let event;
   try {
-    // Verify the webhook signature
     event = stripe.webhooks.constructEvent(
       req.body,
       sig,
@@ -21,16 +21,21 @@ export const webhook = async (req, res) => {
   const session = event.data.object;
 
   if (event.type === "checkout.session.completed") {
+    const userEmail = session?.customer_details?.email;
+
     try {
       const updatedOrder = await Order.findOneAndUpdate(
         { stripeSessionId: session.id, status: "Cancelled" },
         { status: "Processing" },
         { new: true }
       );
+
       if (updatedOrder) {
         console.log(
           `Payment succeeded... Order ${updatedOrder._id} is in Processing phase now.`
         );
+        console.log(userEmail);
+        sendEmail(userEmail, updatedOrder);
       } else {
         console.log(`No cancelled order found with session ID: ${session.id}`);
       }
@@ -38,7 +43,6 @@ export const webhook = async (req, res) => {
       console.error("Error updating order status:", err);
     }
   } else if (event.type === "checkout.session.expired") {
-    console.log("Events:", event.type);
     try {
       const deletedOrder = await Order.findOneAndDelete({
         stripeSessionId: session.id,

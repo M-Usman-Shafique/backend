@@ -8,13 +8,11 @@ export const checkout = async (req, res) => {
   const { cartItems, userId, totalPrice } = req.body;
 
   try {
-    // Create Stripe's checkout session
     let session;
     try {
       session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
         line_items: cartItems.map((item) => {
-          // console.log("item:", item);
           return {
             price_data: {
               currency: "usd",

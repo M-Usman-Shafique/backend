@@ -1,5 +1,7 @@
 I'm building a full-stack e-commmerce website using Next.JS, Express.JS and MongoDB (with mongoose). I implemented the user auth using JWT. As a user login to my website, I generate a JWT and store it in user's browser's cookies and send the user's data (JWT, username, email, role, avatar) to the frontend. At the frontend, I receive the user's info and store it in redux persist (localstorage) to display the user's info (username, email, avatr etc.) on the frontend UI as long as the user is logged in. When a login request comes from the client to server, I generate and store the JWT in cookies using the following controller:
 
+After successful payment, I want to send a success message to the customer's email.How can I do that?
+
 
 
 Auth
@@ -15,11 +17,6 @@ stripe listen --forward-to localhost:8000/api/orders/webhook
 
 import bodyParser from "body-parser";
 bodyParser.raw
-
-
-
-http://localhost:3000/order/success?session_id=cs_test_b18vAFeKwuPmhfBfnooUGd6RhiOBrEoK2FRRR3BIRRtWUDHvTn3MkEP28h
-
 
 
 
