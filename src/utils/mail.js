@@ -11,13 +11,16 @@ export const sendEmail = async (email, orderDetails) => {
   });
 
   const mailOptions = {
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_COMPANY,
     to: email,
-    subject: "Payment Successful - Order Confirmation",
+    subject: "Order Confirmation",
+    text: `Thank you for your purchase! Your order will reach you soon.`,
     html: `
         <h2>Thank you for your purchase!</h2>
-        <p>Your payment has been successfully processed. Here are your order details:</p>
+        <p>Your order will reach you soon.</p>
+        <h4>Order Summary</h4>
         <p>Order ID: ${orderDetails._id}</p>
+        <p>Ordered Items:</p>
         <ul>
           ${orderDetails.products
             .map(
@@ -27,12 +30,14 @@ export const sendEmail = async (email, orderDetails) => {
             )
             .join("")}
         </ul>
-        <p>Total: $${orderDetails.totalPrice}</p>
+        <div>
+        <p>Total Items: ${orderDetails.products.length}</p>
+        <p>Total Cost (including tax.): $${orderDetails.totalPrice}</p>
+        </div>
       `,
   };
 
   try {
-    // Send email
     await transporter.sendMail(mailOptions);
     console.log("Email sent successfully!");
   } catch (error) {

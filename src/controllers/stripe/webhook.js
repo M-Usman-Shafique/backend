@@ -34,7 +34,6 @@ export const webhook = async (req, res) => {
         console.log(
           `Payment succeeded... Order ${updatedOrder._id} is in Processing phase now.`
         );
-        console.log(userEmail);
         sendEmail(userEmail, updatedOrder);
       } else {
         console.log(`No cancelled order found with session ID: ${session.id}`);

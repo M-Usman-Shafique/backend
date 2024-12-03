@@ -3,7 +3,6 @@ import { Category } from "../models/Category.js";
 import cloudinary from "../configs/cloudinary.js";
 
 export const uploadImagesToCloudinary = async (files) => {
-  // Use Promise.all to upload all files concurrently
   const imageURLs = await Promise.all(
     files.map((file) => {
       return new Promise((resolve, reject) => {
