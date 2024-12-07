@@ -71,18 +71,25 @@ export const login = async (req, res) => {
       { expiresIn: "7d" }
     );
 
-    const cookieOptions = {
+    res.cookie("token", token, {
       httpOnly: process.env.NODE_ENV === "production",
       secure: process.env.NODE_ENV === "production",
       sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
-    };
+    });
+
+    // const cookieOptions = {
+    //   httpOnly: process.env.NODE_ENV === "production",
+    //   secure: process.env.NODE_ENV === "production",
+    //   sameSite: "None",
+    //   maxAge: 7 * 24 * 60 * 60 * 1000,
+    // };
     
-    if (process.env.NODE_ENV === "production" && process.env.CLIENT_DOMAIN) {
-      cookieOptions.domain = process.env.CLIENT_DOMAIN;
-    }
+    // if (process.env.NODE_ENV === "production" && process.env.CLIENT_DOMAIN) {
+    //   cookieOptions.domain = process.env.CLIENT_DOMAIN;
+    // }
     
-    res.cookie("token", token, cookieOptions);
+    // res.cookie("token", token, cookieOptions);
 
     return res.status(200).json({
       message: `Successfully logged in as ${user.role.toLowerCase()}`,
