@@ -21,7 +21,7 @@ export const register = async (req, res) => {
     const token = generateToken(res, user._id, user.email, user.role);
 
     return res.status(201).json({
-      message: "Account registered successfully",
+      message: "Account created successfully",
       token: token,
       user: {
         userId: user._id,
@@ -43,17 +43,19 @@ export const login = async (req, res) => {
 
   try {
     if (!["Customer", "Admin"].includes(role)) {
-      return res.status(400).send("Invalid role selection");
+      return res.status(400).send("Invalid role selection.");
     }
 
     const user = await User.findOne({ email, role });
     if (!user) {
-      return res.status(400).send(`User with ${role} role not found`);
+      return res
+        .status(400)
+        .send(`User not found. Please select correct role.`);
     }
 
     const isValidPassword = await user.isPasswordValid(password);
     if (!isValidPassword) {
-      return res.status(401).send("Invalid login credentials");
+      return res.status(401).send("Incorrect email or password.");
     }
 
     const token = generateToken(res, user._id, user.email, user.role);
