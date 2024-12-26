@@ -1,6 +1,7 @@
 // src/controllers/auth.js
 import jwt from "jsonwebtoken";
 import { User } from "../../models/User.js";
+import { generateToken } from "../../utils/generateToken.js";
 
 export const register = async (req, res) => {
   let { username, email, password } = req.body;
@@ -17,18 +18,7 @@ export const register = async (req, res) => {
       role: "Customer",
     });
 
-    let token = jwt.sign(
-      { email: user.email, userId: user._id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.cookie("token", token, {
-      httpOnly: process.env.NODE_ENV === "production",
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "None",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    const token = generateToken(res, user._id, user.email, user.role);
 
     return res.status(201).json({
       message: "Account registered successfully",
@@ -66,18 +56,7 @@ export const login = async (req, res) => {
       return res.status(401).send("Invalid login credentials");
     }
 
-    const token = jwt.sign(
-      { userId: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.cookie("token", token, {
-      httpOnly: process.env.NODE_ENV === "production",
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "None",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    const token = generateToken(res, user._id, user.email, user.role);
 
     return res.status(200).json({
       message: `Successfully logged in as ${user.role.toLowerCase()}`,
@@ -131,9 +110,9 @@ export const validateJWT = async (req, res) => {
 export const logout = (req, res) => {
   // res.cookie("token", "", { maxAge: 0 });
   res.clearCookie("token", {
-    httpOnly: process.env.NODE_ENV === "production",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "None",
+    httpOnly: true,
+    secure: process.env.NODE_ENV !== "development",
+    sameSite: process.env.NODE_ENV !== "development" ? "None" : "strict",
   });
   return res.status(200).json({ message: "Logout successful" });
 };
