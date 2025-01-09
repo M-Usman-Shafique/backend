@@ -1,12 +1,10 @@
 // index.js
-import dotenv from "dotenv";
 import express from "express";
 import connectDB from "./src/configs/mongodb.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import routes from "./src/routes/router.js";
 
-dotenv.config();
 const app = express();
 const port = process.env.PORT || 8000;
 
