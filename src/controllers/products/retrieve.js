@@ -79,7 +79,6 @@ export const getVisibleProducts = async (req, res) => {
   }
 };
 
-
 export const getProductById = async (req, res) => {
   const productId = req.params.id;
 
