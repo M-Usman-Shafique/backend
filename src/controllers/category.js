@@ -4,10 +4,8 @@ import { Category } from "../models/Category.js";
 
 export const adminCategories = async (req, res) => {
   try {
-    // Retrieve all products from the database
     const categories = await Category.find();
 
-    // Send the products back to the client
     res.status(200).json(categories);
   } catch (error) {
     console.error("Error fetching categories:", error);
@@ -17,10 +15,8 @@ export const adminCategories = async (req, res) => {
 
 export const publicCategories = async (req, res) => {
   try {
-    // Retrieve categories that have at least one product with visible status
-    const categories = await Category.find().lean(); // Retrieve all categories first
+    const categories = await Category.find().lean();
 
-    // Filter categories based on associated visible products
     const filteredCategories = await Promise.all(
       categories.map(async (category) => {
         const hasVisibleProducts = await Product.exists({
@@ -31,7 +27,7 @@ export const publicCategories = async (req, res) => {
       })
     );
 
-    // Remove null values (categories without visible products)
+    // Remove categories without visible products
     const validCategories = filteredCategories.filter((category) => category);
 
     res.status(200).json(validCategories);
